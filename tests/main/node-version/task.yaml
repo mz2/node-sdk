@@ -8,6 +8,11 @@ execute: |
   workshop exec -- node --version | MATCH '^v[0-9]+\.[0-9]+\.[0-9]+'
   workshop exec -- npm --version | MATCH '^[0-9]+\.[0-9]+\.[0-9]+'
   workshop exec -- corepack --version | MATCH '^[0-9]+\.[0-9]+\.[0-9]+'
+  # Exercise both shims with the package manager versions pinned by Corepack.
+  for manager in pnpm yarn; do
+    workshop exec -- env COREPACK_DEFAULT_TO_LATEST=0 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+      "$manager" --version | MATCH '^[0-9]+\.[0-9]+\.[0-9]+'
+  done
 
 debug: |
   workshop exec -- node --version || true

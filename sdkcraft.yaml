@@ -70,6 +70,7 @@ parts:
     source: .
     build-packages:
       - gnupg
+      - openssl
       # Node 26 requires GCC >= 13.2 and Rust >= 1.86 for Temporal.
       - gcc-13
       - g++-13
@@ -110,11 +111,17 @@ parts:
       tar -xzf "node-v${VERSION}.tar.gz" --strip-components=1 -C "$CRAFT_PART_SRC"
       rm "node-v${VERSION}.tar.gz" SHASUMS256.txt SHASUMS256.txt.sig
 
-      # Node.js stopped bundling Corepack in v25. Keep the existing SDK
-      # commands available without fetching packages during the build.
+      # The SDK health check requires Corepack and its pnpm and Yarn shims.
+      # Node.js stopped bundling Corepack in v25. Fetch it during pull so
+      # the build can install it offline. Renovate updates the version and
+      # npm integrity hash together in COREPACK.
       if [ "${VERSION%%.*}" -ge 25 ]; then
-        curl -fsSL "https://registry.npmjs.org/corepack/-/corepack-0.37.0.tgz" -o corepack.tgz
-        echo "6d6d915f2ff791d251248003ba839842735be525adec278f7058755c51f5ef60  corepack.tgz" | sha256sum -c -
+        read -r corepack_version corepack_integrity < "$CRAFT_PROJECT_DIR/COREPACK"
+        curl -fsSL "https://registry.npmjs.org/corepack/-/corepack-${corepack_version}.tgz" -o corepack.tgz
+        if [ "sha512-$(openssl dgst -sha512 -binary corepack.tgz | base64 -w0)" != "$corepack_integrity" ]; then
+          echo "Corepack $corepack_version failed integrity verification" >&2
+          exit 1
+        fi
       fi
     override-build: |
       ./configure --prefix=/ --v8-enable-temporal-support
