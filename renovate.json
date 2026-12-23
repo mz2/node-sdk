@@ -13,7 +13,7 @@
   ],
   "automerge": true,
   "platformAutomerge": true,
-  "baseBranchPatterns": ["20", "22", "24"],
+  "baseBranchPatterns": ["20", "22", "24", "26"],
   "packageRules": [
     {
       "matchPackageNames": ["node"],
@@ -29,6 +29,11 @@
       "matchPackageNames": ["node"],
       "matchBaseBranches": ["24"],
       "allowedVersions": "24.x"
+    },
+    {
+      "matchPackageNames": ["node"],
+      "matchBaseBranches": ["26"],
+      "allowedVersions": "26.x"
     }
   ]
 }

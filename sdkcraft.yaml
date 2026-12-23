@@ -9,7 +9,7 @@ description: |
 
   ## Key components
 
-  - `node`: Node.js JavaScript runtime (v20.x), providing a consistent version
+  - `node`: Node.js JavaScript runtime, providing a consistent version
     across all supported bases regardless of the Ubuntu release.
   - `npm`: Node.js package manager with download cache persistence.
   - `corepack`: Package manager version management tool that provides `pnpm`
@@ -99,10 +99,21 @@ parts:
 
       tar -xzf "node-v${VERSION}.tar.gz" --strip-components=1 -C "$CRAFT_PART_SRC"
       rm "node-v${VERSION}.tar.gz" SHASUMS256.txt SHASUMS256.txt.sig
+
+      # Node.js stopped bundling Corepack in v25. Keep the existing SDK
+      # commands available without fetching packages during the build.
+      if [ "${VERSION%%.*}" -ge 25 ]; then
+        curl -fsSL "https://registry.npmjs.org/corepack/-/corepack-0.37.0.tgz" -o corepack.tgz
+        echo "6d6d915f2ff791d251248003ba839842735be525adec278f7058755c51f5ef60  corepack.tgz" | sha256sum -c -
+      fi
     override-build: |
       ./configure --prefix=/
       craftctl default
       PATH="${CRAFT_PART_INSTALL}/bin:$PATH"
+      if [ -f "$CRAFT_PART_SRC/corepack.tgz" ]; then
+        npm install --global --prefix "$CRAFT_PART_INSTALL" --offline \
+          --ignore-scripts --no-audit --no-fund "$CRAFT_PART_SRC/corepack.tgz"
+      fi
       corepack enable
     stage:
       - -include
