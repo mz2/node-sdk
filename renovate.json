@@ -9,12 +9,25 @@
       "matchStrings": ["(?<currentValue>[0-9.]+)"],
       "depNameTemplate": "node",
       "datasourceTemplate": "node-version"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^COREPACK$/"],
+      "matchStrings": ["(?<currentValue>[0-9.]+) (?<currentDigest>sha512-[A-Za-z0-9+/=]+)"],
+      "depNameTemplate": "corepack",
+      "datasourceTemplate": "npm",
+      "autoReplaceStringTemplate": "{{{newValue}}} {{{newDigest}}}"
     }
   ],
   "automerge": true,
   "platformAutomerge": true,
   "baseBranchPatterns": ["20", "22", "24", "26"],
   "packageRules": [
+    {
+      "matchPackageNames": ["corepack"],
+      "matchBaseBranches": ["20", "22", "24"],
+      "enabled": false
+    },
     {
       "matchPackageNames": ["node"],
       "matchBaseBranches": ["20"],
