@@ -16,7 +16,7 @@ name: node-app
 base: ubuntu@24.04
 sdks:
   - name: node
-    channel: 22/stable
+    channel: 26/stable
 
 actions:
   install: |
@@ -152,9 +152,9 @@ Chrome DevTools or VS Code) to the forwarded port on the host.
 
 ## Documentation and guidance
 
-- [Node.js official documentation](https://nodejs.org/docs/latest-v20.x/api/)
+- [Node.js official documentation](https://nodejs.org/docs/latest-v26.x/api/)
 - [npm documentation](https://docs.npmjs.com/)
-- [Corepack documentation](https://nodejs.org/api/corepack.html)
+- [Corepack documentation](https://github.com/nodejs/corepack#readme)
 - [pnpm documentation](https://pnpm.io/)
 - [Yarn documentation](https://yarnpkg.com/)
 - [Workshop documentation](https://ubuntu.com/workshop/docs/)

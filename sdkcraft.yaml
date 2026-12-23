@@ -41,8 +41,6 @@ platforms:
   ubuntu@26.04:arm64:
   ubuntu@24.04:amd64:
   ubuntu@24.04:arm64:
-  ubuntu@22.04:amd64:
-  ubuntu@22.04:arm64:
 
 plugs:
   npm-cache:
@@ -72,6 +70,18 @@ parts:
     source: .
     build-packages:
       - gnupg
+      # Node 26 requires GCC >= 13.2 and Rust >= 1.86 for Temporal.
+      - gcc-13
+      - g++-13
+      - cargo-1.91
+      - rustc-1.91
+    build-environment:
+      - CC: gcc-13
+      - CXX: g++-13
+      - CARGO: cargo-1.91
+      - RUSTC: rustc-1.91
+    make-parameters:
+      - V=
     override-pull: |
       VERSION=$(cat "$CRAFT_PROJECT_DIR/VERSION")
       craftctl set version="$VERSION"
@@ -107,7 +117,7 @@ parts:
         echo "6d6d915f2ff791d251248003ba839842735be525adec278f7058755c51f5ef60  corepack.tgz" | sha256sum -c -
       fi
     override-build: |
-      ./configure --prefix=/
+      ./configure --prefix=/ --v8-enable-temporal-support
       craftctl default
       PATH="${CRAFT_PART_INSTALL}/bin:$PATH"
       if [ -f "$CRAFT_PART_SRC/corepack.tgz" ]; then
